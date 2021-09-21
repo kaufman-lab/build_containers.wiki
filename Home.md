@@ -27,3 +27,12 @@ Issues when compiling R:
 	make
 	make install
 	```
+
+from the log
+
+```
+ ifort -c -I/opt/intel/oneapi/mkl/2021.3.0/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8  conftest.F >&5
+conftest.F(3): error #5082: Syntax error, found END-OF-STATEMENT when expecting one of: ( : % [ . = =>
+       choke me
+
+```
