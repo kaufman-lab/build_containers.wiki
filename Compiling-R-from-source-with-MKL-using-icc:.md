@@ -145,7 +145,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 	> quit()
 	```
 
-Then after starting a new image and sourcing setvars.sh, this is the performance (comparable to reference blas):
+    Then after starting a new image and sourcing setvars.sh, this is the performance (comparable to reference blas):
    ```
 	> system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
 	   user  system elapsed
