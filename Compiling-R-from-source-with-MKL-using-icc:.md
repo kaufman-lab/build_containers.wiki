@@ -151,6 +151,36 @@ compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%
 	make
 	make install
     ```
+- switching out the mkl call to what was used above causes this to compile successfully, but it's actually slower than above and still not actually doing multithreaded calculations: 
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	  tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	  mkdir ~/Rinst
+
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	fast="-ip -O3 -qopt-mem-layout-trans=3 -march=skylake-avx512"
+	export CC="icc"
+	export CFLAGS="$fast -wd188 -fp-model precise"
+	export F77="ifort"
+	export FFLAGS="$fast -fp-model precise"
+	export CXX="icpc"
+	export CXXFLAGS="$fast -fp-model precise"
+	export FC="ifort"
+	export FCFLAGS="$fast -fp-model precise"
+
+	MKL="-L${MKLROOT}/lib/intel64 -lmkl_intel_lp64 -lmkl_intel_thread -lmkl_core -liomp5 -lpthread -lm -ldl"
+
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --with-x=no --enable-memory-profiling
+	make
+	make install
+
+	```
 
    timing:
 	```
