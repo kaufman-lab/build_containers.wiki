@@ -223,17 +223,14 @@ Immediately after building, this is the performance (bad, worse than reference b
 
 	```
 
-   timing:
+    Performance (unlike above, this is the same after restarting the image and resourcing setvars.sh)
 	```
-	> Sys.setenv(MKL_NUM_THREADS=1)
-	> system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+	Sys.setenv(OMP_NUM_THREADS=1)
 	system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
-	   user  system elapsed
-	 34.128   5.600  39.762
-	> Sys.setenv(MKL_NUM_THREADS=16)
-	>
-	> system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
-	   user  system elapsed
-	 31.916   5.604  37.534
-	>
-	```
+	Sys.setenv(OMP_NUM_THREADS=16)
+
+	system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+
+	 Sys.setenv(MKL_THREADING_LAYER="GNU")
+	system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+  	```
