@@ -128,3 +128,5 @@ compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%
 	```
 
 	which can be solved by running `source /opt/intel/oneapi/setvars.sh` first.
+        Here's the result from sessionInfo(): `BLAS/LAPACK: /opt/intel/oneapi/mkl/2021.3.0/lib/intel64/libmkl_intel_lp64.so.1
+`
