@@ -378,44 +378,51 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make install
 
 	```
-10. drop `-qopenmp` from MKL: R still uses reference blas according to sessioninfo 
+-  mkl breaking between 7 and 8 (switching to lmkl_gf_lp64 from lmkl_intel_lp64) is a key finding. Why is this happening? Double check that's the only change.
 
-	```
-	rm -rf ~/Rinst
-	rm -rf R-3.6.2/
-	tar zxf R-3.6.2.tar.gz
-	cd R-3.6.2/
-	mkdir ~/Rinst
+- Also it may be worth trying to at least get mkl sequential working.
+
+- also, read carefully this: https://github.com/eddelbuettel/mkl4deb/issues/2#issuecomment-382530940
+    > If no environment variable is set the default configuration is C LP64 + Intel OpenMP threading layer. So at run-time MKL will load libiomp5.so and libmkl_intel_thread.so. If your application or its dependencies use GNU OpenMP (e.g. some parts of it is built with gcc and -fopenmp flags) then Linux dynamic linker will load GNU OpenMP RT as well. So at that moment your application will have 2 OpenMP run-times. That typically leads to numerical errors or even crashes.
+
+    which suggests whenever people link libmkl_rt without doing anything else, it's really using liomp5 and libmkl_intel_thread. An alterative approach might be to try to use those or just use libmkl_rt (and specify MKL_THREADING_LAYER=GNU).
+
+10. 
 
 
-	source /opt/intel/oneapi/setvars.sh
 
-	export CC="icc"
-	export CXX="icpc"
-	export F77="ifort"
-	export FC="ifort"
-	export AR="xiar"
-	export LD="xild"
 
-	export CFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
-	export CXXFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
-	export FFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
-	export FCFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
-	export LDFLAGS="-qopenmp"
+This works, and scales with number of threads. You need to run `source /opt/intel/oneapi/setvars.sh` to get R to load without error. The key is that you need to set threads before starting R. 
+Number of threads cannot be modified once R is running, even with Sys.setenv()
+`export OMP_NUM_THREADS=1` for single-threaded and e.g `export OMP_NUM_THREADS=16` for a specific number.
+If it's unset, a reasonable number of threads will be used as the default if it's unset.
+This suggets that #3 above was probably actually working correctly.
+```
+rm -rf ~/Rinst
+rm -rf R-3.6.2/
+tar zxf R-3.6.2.tar.gz
+cd R-3.6.2/
+mkdir ~/Rinst
 
-	MKL="-L${MKLROOT}/lib/intel64 -lmkl_gf_lp64 -lmkl_core -lmkl_gnu_thread -dl"
 
-	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --enable-BLAS-shlib --with-x=no --disable-java
-	make -j20
-	make install
+source /opt/intel/oneapi/setvars.sh
 
-	```
+export CC="icc"
+export CXX="icpc"
+export F77="ifort"
+export FC="ifort"
+export AR="xiar"
+export LD="xild"
 
-mkl breaking between 7 and 8 (switching to lmkl_gf_lp64 from lmkl_intel_lp64) is a key finding. Why is this happening? Double check that's the only change.
+export CFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+export CXXFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+export FFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+export FCFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+export LDFLAGS="-qopenmp"
 
-Also it may be worth trying to at least get mkl sequential working.
+MKL="-lmkl_rt -lpthread"
 
-also, read carefully this: https://github.com/eddelbuettel/mkl4deb/issues/2#issuecomment-382530940
-> If no environment variable is set the default configuration is C LP64 + Intel OpenMP threading layer. So at run-time MKL will load libiomp5.so and libmkl_intel_thread.so. If your application or its dependencies use GNU OpenMP (e.g. some parts of it is built with gcc and -fopenmp flags) then Linux dynamic linker will load GNU OpenMP RT as well. So at that moment your application will have 2 OpenMP run-times. That typically leads to numerical errors or even crashes.
-
-which suggests whenever people link libmkl_rt without doing anything else, it's really using liomp5 and libmkl_intel_thread. An alterative approach might be to try to use those or just use libmkl_rt (and specify MKL_THREADING_LAYER=GNU).
+./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --enable-BLAS-shlib --with-x=no --disable-java
+make -j20
+make install
+```
