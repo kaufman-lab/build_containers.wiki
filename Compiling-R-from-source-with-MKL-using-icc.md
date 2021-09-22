@@ -346,7 +346,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 
     ````
 
-9. Drop other flags in MKL to match R-admin guide.
+9. Drop other flags in MKL to match R-admin guide. again this compiles but MKL isn't being used according to sessionInfo
 
 	```
 	rm -rf ~/Rinst
