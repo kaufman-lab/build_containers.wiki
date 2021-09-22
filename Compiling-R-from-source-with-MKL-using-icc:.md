@@ -89,13 +89,6 @@ compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%
 	  mkdir ~/Rinst
 
 
-
-	#some useful code here, but I'm not using icc:
-	#https://stat.ethz.ch/pipermail/r-devel/2015-October/071919.html
-	#https://software.intel.com/content/www/us/en/develop/articles/using-intel-mkl-with-r.html
-	#using John's approach: https://www.posdefecology.net/post/compiling-r/
-
-
 	source /opt/intel/oneapi/setvars.sh
 
 	export CC="icc"
@@ -139,14 +132,6 @@ compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%
 	  tar zxf R-3.6.2.tar.gz
 	cd R-3.6.2/
 	  mkdir ~/Rinst
-
-
-
-	#some useful code here, but I'm not using icc:
-	#https://stat.ethz.ch/pipermail/r-devel/2015-October/071919.html
-	#https://software.intel.com/content/www/us/en/develop/articles/using-intel-mkl-with-r.html
-	#using John's approach: https://www.posdefecology.net/post/compiling-r/
-
 
 	source /opt/intel/oneapi/setvars.sh
 
