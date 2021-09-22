@@ -378,7 +378,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make install
 
 	```
-10. drop `-qopenmp` from MKL:
+10. drop `-qopenmp` from MKL: R still uses reference blas according to sessioninfo 
 
 	```
 	rm -rf ~/Rinst
@@ -414,3 +414,8 @@ Immediately after building, this is the performance (bad, worse than reference b
 mkl breaking between 7 and 8 (switching to lmkl_gf_lp64 from lmkl_intel_lp64) is a key finding. Why is this happening? Double check that's the only change.
 
 Also it may be worth trying to at least get mkl sequential working.
+
+also, read carefully this: https://github.com/eddelbuettel/mkl4deb/issues/2#issuecomment-382530940
+> If no environment variable is set the default configuration is C LP64 + Intel OpenMP threading layer. So at run-time MKL will load libiomp5.so and libmkl_intel_thread.so. If your application or its dependencies use GNU OpenMP (e.g. some parts of it is built with gcc and -fopenmp flags) then Linux dynamic linker will load GNU OpenMP RT as well. So at that moment your application will have 2 OpenMP run-times. That typically leads to numerical errors or even crashes.
+
+which suggests whenever people link libmkl_rt without doing anything else, it's really using liomp5 and libmkl_intel_thread. An alterative approach might be to try to use those or just use libmkl_rt (and specify MKL_THREADING_LAYER=GNU).
