@@ -460,3 +460,35 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make install
 
 	```
+
+12. Adding -liomp5 to MKL call doesn't fix the issue. At least MKL still works with threading here:
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export CXXFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export FFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export FCFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export LDFLAGS="-qopenmp"
+
+	MKL="-lmkl_rt -lpthread -liomp5"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --disable-BLAS-shlib --with-x=no --disable-java
+	make -j20
+	make install
+
+	```
