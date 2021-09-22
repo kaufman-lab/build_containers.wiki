@@ -6,7 +6,7 @@
 - [Another set of instructions from Intel for building R with MKL](https://software.intel.com/content/www/us/en/develop/articles/using-intel-mkl-with-r.html)
 - [Intel's link advisor](https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/onemkl/link-line-advisor.html?wapkw=(Intel+64+and+IA-32+Architectures+Software+Developer))
 
-# Documenting things that didn't work:
+# Documenting things that didn't work (R 3.6.2, mkl 2021.3.0)
 
 - Intel [link advisor](#https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/onemkl/link-line-advisor.html?wapkw=(Intel+64+and+IA-32+Architectures+Software+Developer)) recommends `-DMKL_ILP64` for Cflags and `-i8` for fortran flags, but these cause a compile error `ifort and icc -std=gnu99 "disagree on int and double"`
 
