@@ -6,6 +6,7 @@
 - [Intel's instructions for building R with MKL](https://software.intel.com/content/www/us/en/develop/articles/build-r-301-with-intel-c-compiler-and-intel-mkl-on-linux.html)
 - [Another set of instructions from Intel for building R with MKL](https://software.intel.com/content/www/us/en/develop/articles/using-intel-mkl-with-r.html)
 - [Intel's link advisor](https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/onemkl/link-line-advisor.html?wapkw=(Intel+64+and+IA-32+Architectures+Software+Developer))
+- Static MKL with R https://martynplummer.files.wordpress.com/2014/10/r-intel-fedora.pdf
 
 # Documenting things that didn't work (R 3.6.2, mkl 2021.3.0, on centos 7.6.1810)
 
@@ -491,4 +492,39 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make -j20
 	make install
 
+	```
+
+
+- This [post](https://github.com/oneapi-src/oneDNN/issues/574) suggests that libiomp5 is a library part of the icc compiler. since i'm compiling with icc rather than gcc, i need to figure out a way to link this statically.
+	> Intel MKL-DNN v0.x had an option to be built against Intel MKL (which comes with libiomp5.so -- Intel OpenMP runtime). If a user chooses to do so, the make install command would copy Intel MKL-DNN library, Intel MKL library, and libiomp5.so.
+
+	> Starting with Intel MKL-DNN v1.0 we removed that (optional) dependency on Intel MKL by porting all necessary functions from Intel MKL to Intel MKL-DNN. The OpenMP runtime is assumed to be the compiler's one. So if you built Intel MKL-DNN with GCC, the library would depend on libgomp.so and you don't need libiomp5.so at all.
+
+	> Could you please elaborate on why you are looking for libiomp5.so?
+
+	> Where can I find libiomp5 library?
+
+	> Just in case, you can find it in Intel MKL small libraries we shipped for Intel MKL-DNN v0.x releases. For instance, here:
+
+	> mklml_lnx_2019.0.5.20190502.tgz
+	> mklml_win_2019.0.5.20190502.zip
+
+- [Docs](https://software.intel.com/content/www/us/en/develop/documentation/cpp-compiler-developer-guide-and-reference/top/compiler-reference/compiler-options/compiler-option-details/linking-or-linker-options/static-intel.html) suggest I can link omp statically with `-qopenmp-link=static`. I probably need to use `-static-intel` as well (perhaps this is why attempt #6 didn't work).
+
+- Some code I just found on building R with MKL linked statically.
+	```
+	MKL_LIB_PATH=${MKLROOT}/lib/intel64
+	MKL="-Wl,--start-group ${MKL_LIB_PATH}/libmkl_gf_lp64.a \
+	${MKL_LIB_PATH}/libmkl_intel_thread.a \
+	${MKL_LIB_PATH}/libmkl_core.a \
+	-Wl,--end-group -liomp5 -lpthread -ldl -lm"
+	CC="icc -std=c99" \
+	CXX="icpc" \
+	CFLAGS="-g -O3 -fopenmp" \
+	CXXFLAGS="-g -O3 -fopenmp" \
+	FFLAGS="-g -O2 -fopenmp" \
+	FCFLAGS="-g -O2 -fopenmp" \
+	FLIBS="-lgfortran" \
+	LDFLAGS="-liomp5 -lpthread -static-intel -no-intel-extensions" \
+	../R/configure --with-blas="$MKL" --enable-BLAS-shlib
 	```
