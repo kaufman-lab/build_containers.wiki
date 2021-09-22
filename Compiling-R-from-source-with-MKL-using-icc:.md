@@ -278,7 +278,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 
 	```
 
-7. rerun pretty much the same code but link MKL dynamically. also turn off memory profiling.
+7. rerun pretty much the same code but link MKL dynamically. also turn off memory profiling. Compiles correctly. sessionInfo shows `BLAS/LAPACK: /opt/intel/oneapi/mkl/2021.3.0/lib/intel64/libmkl_intel_lp64.so.1`, but performance is bad and doesn't scale with MKL_NUM_THREADS.
 	```
 	rm -rf ~/Rinst
 	rm -rf R-3.6.2/
