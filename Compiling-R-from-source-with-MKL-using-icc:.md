@@ -313,3 +313,35 @@ Immediately after building, this is the performance (bad, worse than reference b
 	> to use (a sequential version of) the MKL with R when building it with GCC (and GFortran), it seems necessary to link to three shared MKL libraries: mkl_gf_lp64, mkl_core and mkl_sequential (see https://cran.r-project.org/doc/manuals/r-release/R-admin.html#MKL and https://software.intel.com/en-us/articles/using-intel-mkl-with-r para. B).
 	> The intel-mkl package in Spack does expose the latter two, but not the first (mkl_gf_lp64). Instead, it only provides mkl_intel_lp64 (or mkl_intel_ilp64 when requesting the ilp64 variant). The difference seems to be relevant when GFortran is involved in the build process, see https://software.intel.com/en-us/forums/intel-math-kernel-library/topic/558132.
 	> Unfortunately, this does not raise any immediate (fatal) errors (only some hints) during compile time, but the resulting R installation is not linking to the MKL, falling back to the internal BLAS/LAPACK implementation instead:
+
+8. switch to lmkl_gf_lp64. This compiles but the sessionInfo shows default blas being used, not mkl.
+    ````
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export CXXFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export FFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export FCFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export LDFLAGS="-qopenmp"
+
+	MKL="-L${MKLROOT}/lib/intel64 -lmkl_gf_lp64 -lmkl_gnu_thread -lmkl_core -lpthread -lm -ldl -qopenmp"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --enable-BLAS-shlib --with-x=no --disable-java
+	make
+	make install
+
+    ````
