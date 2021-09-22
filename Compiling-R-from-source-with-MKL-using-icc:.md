@@ -309,8 +309,6 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make install
 
 	```
-
-- Potentially relevant: https://github.com/spack/spack/issues/8642. Does this mean mkl_gf_lp64 needs to be specified instead?
 - Potentially relevant: https://github.com/spack/spack/issues/8642. Does this mean mkl_gf_lp64 needs to be specified instead?
 	> to use (a sequential version of) the MKL with R when building it with GCC (and GFortran), it seems necessary to link to three shared MKL libraries: mkl_gf_lp64, mkl_core and mkl_sequential (see https://cran.r-project.org/doc/manuals/r-release/R-admin.html#MKL and https://software.intel.com/en-us/articles/using-intel-mkl-with-r para. B).
 	> The intel-mkl package in Spack does expose the latter two, but not the first (mkl_gf_lp64). Instead, it only provides mkl_intel_lp64 (or mkl_intel_ilp64 when requesting the ilp64 variant). The difference seems to be relevant when GFortran is involved in the build process, see https://software.intel.com/en-us/forums/intel-math-kernel-library/topic/558132.
