@@ -236,3 +236,38 @@ Immediately after building, this is the performance (bad, worse than reference b
 	system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
   	```
    I suspect this is slower because it only uses `-ip` rather than `-ipo` as in 3. `ipo` has been reported to cause compilation issues, but subsequently reported to work now (see r-devel references above). But I haven't tested this difference specifically and there are other differences compared to 3.
+
+6.  Use static BLAS (the previous attempts have been a weird mix of static specified in config (since it's the default and sh isn't specified) but with output generated from the intel link advisor corresponding to dynamic linkage. Additionally, and more imporatantly, use libmkl_gnu_thread instead of libmkl_intel_thread since this is what's used in the official R installation and Administration guide.
+
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	  tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	  mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export CXXFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export FFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export FCFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export LDFLAGS="-qopenmp"
+
+
+	MKL=" -Wl,--start-group ${MKLROOT}/lib/intel64/libmkl_intel_lp64.a ${MKLROOT}/lib/intel64/libmkl_gnu_thread.a ${MKLROOT}/lib/intel64/libmkl_core.a -Wl,--end-group -liomp5 -lpthread -lm -ldl -qopenmp"
+
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --disable-BLAS-shlib --with-x=no --enable-memory-profiling --disable-java
+	make
+	make install
+
+	```
