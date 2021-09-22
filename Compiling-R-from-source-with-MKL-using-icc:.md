@@ -8,6 +8,8 @@
 
 # Documenting things that didn't work (R 3.6.2, mkl 2021.3.0, on centos 7.6.1810)
 
+All the following was tested on this image: https://github.com/kaufman-lab/build_containers/pkgs/container/mkl_centos7 
+
 - Intel [link advisor](#https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/onemkl/link-line-advisor.html?wapkw=(Intel+64+and+IA-32+Architectures+Software+Developer)) recommends `-DMKL_ILP64` for Cflags and `-i8` for fortran flags, but these cause a compile error `ifort and icc -std=gnu99 "disagree on int and double"`
 
 - The following (using code advised for static linking) compiles but sessionInfo() displays default blas (not MKL).
