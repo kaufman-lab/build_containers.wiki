@@ -130,3 +130,37 @@ compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%
 	which can be solved by running `source /opt/intel/oneapi/setvars.sh` first.
         Here's the result from sessionInfo(): `BLAS/LAPACK: /opt/intel/oneapi/mkl/2021.3.0/lib/intel64/libmkl_intel_lp64.so.1
 `
+
+
+- This doesn't compile, (based on this: https://stat.ethz.ch/pipermail/r-devel/2015-September/071717.html)
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	  tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	  mkdir ~/Rinst
+
+
+
+	#some useful code here, but I'm not using icc:
+	#https://stat.ethz.ch/pipermail/r-devel/2015-October/071919.html
+	#https://software.intel.com/content/www/us/en/develop/articles/using-intel-mkl-with-r.html
+	#using John's approach: https://www.posdefecology.net/post/compiling-r/
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	fast="-ip -O3 -qopt-mem-layout-trans=3 -march=skylake-avx512"
+	export CC="icc"
+	export CFLAGS="$fast -wd188 -fp-model precise"
+	export F77="ifort"
+	export FFLAGS="$fast -fp-model precise"
+	export CXX="icpc"
+	export CXXFLAGS="$fast -fp-model precise"
+	export FC="ifort"
+	export FCFLAGS="$fast -fp-model precise"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --with-blas='-mkl=parallel' --with-lapack --enable-BLAS-shlib --with-x=no --enable-memory-profiling
+	make
+	make install
+
+
