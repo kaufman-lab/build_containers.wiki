@@ -45,7 +45,7 @@
 
    ```
 
-- dynamic: 
+- The following (using code advised via link advisor for dynamic linking) compiles but sessionInfo() displays default blas (not MKL).
     ```
 	source /opt/intel/oneapi/setvars.sh
 
