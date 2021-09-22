@@ -378,3 +378,35 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make install
 
 	```
+10. drop `-qopenmp` from MKL:
+
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export CXXFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export FFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export FCFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export LDFLAGS="-qopenmp"
+
+	MKL="-L${MKLROOT}/lib/intel64 -lmkl_gf_lp64 -lmkl_core -lmkl_gnu_thread -dl"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --enable-BLAS-shlib --with-x=no --disable-java
+	make -j20
+	make install
+
+	```
