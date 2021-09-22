@@ -237,7 +237,13 @@ Immediately after building, this is the performance (bad, worse than reference b
   	```
    I suspect this is slower because it only uses `-ip` rather than `-ipo` as in 3. `ipo` has been reported to cause compilation issues, but subsequently reported to work now (see r-devel references above). But I haven't tested this difference specifically and there are other differences compared to 3.
 
-6.  Use static BLAS (the previous attempts have been a weird mix of static specified in config (since it's the default and sh isn't specified) but with output generated from the intel link advisor corresponding to dynamic linkage. Additionally, and more imporatantly, use libmkl_gnu_thread instead of libmkl_intel_thread since this is what's used in the official R installation and Administration guide.
+6.  Use static BLAS (the previous attempts have been a weird mix of static specified in config (since it's the default and sh isn't specified) but with output generated from the intel link advisor corresponding to dynamic linkage. Additionally, and more imporatantly, use libmkl_gnu_thread instead of libmkl_intel_thread since this is what's used in the official R installation and Administration guide. This compiles successfully, but sessionInfo() shows 
+    ```
+    Matrix products: default
+    BLAS:   /home/staff/myoung3/Rinst/lib64/R/lib/libR.so
+    LAPACK: /home/staff/myoung3/Rinst/lib64/R/modules/lapack.so
+    ```
+  I'm not sure what this is supposed look like when BLAS has been linked statically, so this may be ok? In any case the performance bad, even after restarting singularity
 
 	```
 	rm -rf ~/Rinst
