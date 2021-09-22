@@ -410,3 +410,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make install
 
 	```
+
+mkl breaking between 7 and 8 (switching to lmkl_gf_lp64 from lmkl_intel_lp64) is a key finding. Why is this happening? Double check that's the only change.
+
+Also it may be worth trying to at least get mkl sequential working.
