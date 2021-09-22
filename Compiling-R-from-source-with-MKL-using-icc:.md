@@ -133,6 +133,7 @@ compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%
 
 
 - This doesn't compile, (based on this: https://stat.ethz.ch/pipermail/r-devel/2015-September/071717.html)
+    ```
 	rm -rf ~/Rinst
 	rm -rf R-3.6.2/
 	  tar zxf R-3.6.2.tar.gz
@@ -162,5 +163,5 @@ compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%
 	./configure --prefix=/home/staff/myoung3/Rinst --with-blas='-mkl=parallel' --with-lapack --enable-BLAS-shlib --with-x=no --enable-memory-profiling
 	make
 	make install
-
+    ```
 
