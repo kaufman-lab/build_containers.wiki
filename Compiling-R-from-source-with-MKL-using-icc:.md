@@ -1,4 +1,10 @@
-Compiling R from source with MKL using icc:
+# References
+- [an r-devel thread](https://stat.ethz.ch/pipermail/r-devel/2015-September/071711.html)
+- [Another R-devel thread](https://stat.ethz.ch/pipermail/r-devel/2020-July/079763.html)
+- [https://www.posdefecology.net/post/compiling-r/](John's script on Hyak)
+- [Intel's instructions for building R with MKL](https://software.intel.com/content/www/us/en/develop/articles/build-r-301-with-intel-c-compiler-and-intel-mkl-on-linux.html)
+- [Another set of instructions from Intel for building R with MKL](https://software.intel.com/content/www/us/en/develop/articles/using-intel-mkl-with-r.html)
+- [Intel's link advisor](https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/onemkl/link-line-advisor.html?wapkw=(Intel+64+and+IA-32+Architectures+Software+Developer))
 
 # Documenting things that didn't work:
 
