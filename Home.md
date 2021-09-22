@@ -28,14 +28,59 @@ Compiling R from source with MKL using icc:
 	make install
 	```
 
-from the log
+    from the log
 
-```
- ifort -c -I/opt/intel/oneapi/mkl/2021.3.0/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8  conftest.F >&5
-conftest.F(3): error #5082: Syntax error, found END-OF-STATEMENT when expecting one of: ( : % [ . = =>
+    ```
+     ifort -c -I/opt/intel/oneapi/mkl/2021.3.0/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8  conftest.F >&5
+    conftest.F(3): error #5082: Syntax error, found END-OF-STATEMENT when expecting one of: ( : % [ . = =>
        choke me
 
-```
+   ```
+
+-dynamic: 
+    ```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	  tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	  mkdir ~/Rinst
+
+
+
+	#some useful code here, but I'm not using icc:
+	#https://stat.ethz.ch/pipermail/r-devel/2015-October/071919.html
+	#https://software.intel.com/content/www/us/en/develop/articles/using-intel-mkl-with-r.html
+	#using John's approach: https://www.posdefecology.net/post/compiling-r/
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export CXXFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export FFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export FCFLAGS="-I${MKLROOT}/include -fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=8"
+	export LDFLAGS="-qopenmp"
+
+
+
+	MKL="-L${MKLROOT}/lib/intel64 -lmkl_intel_ilp64 -lmkl_intel_thread -lmkl_core -liomp5 -lpthread -lm -ldl"
+
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --with-x=no --enable-memory-profiling
+	make
+	make install
+
+
+
+    ```
+
 
 - R-dev shows success with `-lmkl_intel_lp64` rather than `-lmkl_intel_ilp64`
 compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_lp64%22&rlz=1C1RXQR_enUS947US947&ei=A3VKYbeWE7qg0PEP4fO00AQ&oq=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_lp64%22&gs_lcp=Cgdnd3Mtd2l6EANKBAhBGAFQyRRYyRRg8hZoAXAAeACAATGIATGSAQExmAEAoAEBwAEB&sclient=gws-wiz&ved=0ahUKEwj3o-f_pZHzAhU6EDQIHeE5DUoQ4dUDCA4&uact=5) vs with [lmkl_intel_ilp64](https://www.google.com/search?q=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_ilp64%22&rlz=1C1RXQR_enUS947US947&ei=BnVKYdqRLPi_0PEPk7OFkAs&oq=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_ilp64%22&gs_lcp=Cgdnd3Mtd2l6EANKBAhBGAFQ-4MDWPuDA2C9hQNoAXAAeACAATWIATWSAQExmAEAoAEBwAEB&sclient=gws-wiz&ved=0ahUKEwjarLeBppHzAhX4HzQIHZNZAbIQ4dUDCA4&uact=5)
