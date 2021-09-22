@@ -37,7 +37,7 @@ Compiling R from source with MKL using icc:
 
    ```
 
--dynamic: 
+- dynamic: 
     ```
 	rm -rf ~/Rinst
 	rm -rf R-3.6.2/
