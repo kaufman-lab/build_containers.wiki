@@ -12,7 +12,7 @@ All the following was tested on this image: https://github.com/kaufman-lab/build
 
 - Intel [link advisor](#https://software.intel.com/content/www/us/en/develop/tools/oneapi/components/onemkl/link-line-advisor.html?wapkw=(Intel+64+and+IA-32+Architectures+Software+Developer)) recommends `-DMKL_ILP64` for Cflags and `-i8` for fortran flags, but these cause a compile error `ifort and icc -std=gnu99 "disagree on int and double"`
 
-- The following (using code advised for static linking) compiles but sessionInfo() displays default blas (not MKL).
+1 The following (using code advised for static linking) compiles but sessionInfo() displays default blas (not MKL).
 	```
 	source /opt/intel/oneapi/setvars.sh
 
@@ -47,7 +47,7 @@ All the following was tested on this image: https://github.com/kaufman-lab/build
 
    ```
 
-- The following (using code advised via link advisor for dynamic linking) compiles but sessionInfo() displays default blas (not MKL).
+2 The following (using code advised via link advisor for dynamic linking) compiles but sessionInfo() displays default blas (not MKL).
     ```
 	source /opt/intel/oneapi/setvars.sh
 
@@ -78,7 +78,7 @@ All the following was tested on this image: https://github.com/kaufman-lab/build
     ```
 
 
-- R-dev shows success with `-lmkl_intel_lp64` rather than `-lmkl_intel_ilp64`
+3 R-dev shows success with `-lmkl_intel_lp64` rather than `-lmkl_intel_ilp64`
 compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_lp64%22&rlz=1C1RXQR_enUS947US947&ei=A3VKYbeWE7qg0PEP4fO00AQ&oq=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_lp64%22&gs_lcp=Cgdnd3Mtd2l6EANKBAhBGAFQyRRYyRRg8hZoAXAAeACAATGIATGSAQExmAEAoAEBwAEB&sclient=gws-wiz&ved=0ahUKEwj3o-f_pZHzAhU6EDQIHeE5DUoQ4dUDCA4&uact=5) vs with [lmkl_intel_ilp64](https://www.google.com/search?q=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_ilp64%22&rlz=1C1RXQR_enUS947US947&ei=BnVKYdqRLPi_0PEPk7OFkAs&oq=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_ilp64%22&gs_lcp=Cgdnd3Mtd2l6EANKBAhBGAFQ-4MDWPuDA2C9hQNoAXAAeACAATWIATWSAQExmAEAoAEBwAEB&sclient=gws-wiz&ved=0ahUKEwjarLeBppHzAhX4HzQIHZNZAbIQ4dUDCA4&uact=5)
 
 - switching out ilp64 for lp64 causes MKL to get compile successfully, but and it's as fast as reference BLAS (and faster than a poorly optimized MKL installation on bare hardware on the same machine), but it doesn't scale with MKL_NUM_THREADs:
@@ -168,7 +168,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 
 
 
-- This doesn't compile, (based on this: https://stat.ethz.ch/pipermail/r-devel/2015-September/071717.html)
+4 This doesn't compile, (based on this: https://stat.ethz.ch/pipermail/r-devel/2015-September/071717.html)
     ```
 	rm -rf ~/Rinst
 	rm -rf R-3.6.2/
@@ -192,7 +192,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make
 	make install
     ```
-- switching out the mkl call to what was used above causes this to compile successfully, but it's actually slower than above and still not actually doing multithreaded calculations: 
+5 switching out the mkl call to what was used above causes this to compile successfully, but it's actually slower than above and still not actually doing multithreaded calculations: 
 	```
 	rm -rf ~/Rinst
 	rm -rf R-3.6.2/
@@ -223,7 +223,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 
 	```
 
-    Performance (unlike above, this is the same after restarting the image and resourcing setvars.sh)
+    Performance (unlike above in #3, this is the same after restarting the image and resourcing setvars.sh)
 	```
 	Sys.setenv(OMP_NUM_THREADS=1)
 	system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
