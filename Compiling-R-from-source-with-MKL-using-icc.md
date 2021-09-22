@@ -387,42 +387,37 @@ Immediately after building, this is the performance (bad, worse than reference b
 
     which suggests whenever people link libmkl_rt without doing anything else, it's really using liomp5 and libmkl_intel_thread. An alterative approach might be to try to use those or just use libmkl_rt (and specify MKL_THREADING_LAYER=GNU).
 
-10. 
+10. This works, and scales with number of threads. You need to run `source /opt/intel/oneapi/setvars.sh` to get R to load without error. The key is that you need to set threads before starting R. 
+	Number of threads cannot be modified once R is running, even with Sys.setenv()
+	`export OMP_NUM_THREADS=1` for single-threaded and e.g `export OMP_NUM_THREADS=16` for a specific number.
+	If it's unset, a reasonable number of threads will be used as the default if it's unset.
+	This suggets that #3 above was probably actually working correctly.
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	mkdir ~/Rinst
 
 
+	source /opt/intel/oneapi/setvars.sh
 
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
 
-This works, and scales with number of threads. You need to run `source /opt/intel/oneapi/setvars.sh` to get R to load without error. The key is that you need to set threads before starting R. 
-Number of threads cannot be modified once R is running, even with Sys.setenv()
-`export OMP_NUM_THREADS=1` for single-threaded and e.g `export OMP_NUM_THREADS=16` for a specific number.
-If it's unset, a reasonable number of threads will be used as the default if it's unset.
-This suggets that #3 above was probably actually working correctly.
-```
-rm -rf ~/Rinst
-rm -rf R-3.6.2/
-tar zxf R-3.6.2.tar.gz
-cd R-3.6.2/
-mkdir ~/Rinst
+	export CFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export CXXFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export FFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export FCFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
+	export LDFLAGS="-qopenmp"
 
+	MKL="-lmkl_rt -lpthread"
 
-source /opt/intel/oneapi/setvars.sh
-
-export CC="icc"
-export CXX="icpc"
-export F77="ifort"
-export FC="ifort"
-export AR="xiar"
-export LD="xild"
-
-export CFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
-export CXXFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
-export FFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
-export FCFLAGS="-fPIC -qopenmp -O3 -ipo -xHost -multiple-processes=20"
-export LDFLAGS="-qopenmp"
-
-MKL="-lmkl_rt -lpthread"
-
-./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --enable-BLAS-shlib --with-x=no --disable-java
-make -j20
-make install
-```
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --enable-BLAS-shlib --with-x=no --disable-java
+	make -j20
+	make install
+	```
