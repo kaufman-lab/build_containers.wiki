@@ -235,3 +235,4 @@ Immediately after building, this is the performance (bad, worse than reference b
 	 Sys.setenv(MKL_THREADING_LAYER="GNU")
 	system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
   	```
+   I suspect this is slower because it only uses `-ip` rather than `-ipo` as in 3. `ipo` has been reported to cause compilation issues, but subsequently reported to work now (see r-devel references above). But I haven't tested this difference specifically and there are other differences compared to 3.
