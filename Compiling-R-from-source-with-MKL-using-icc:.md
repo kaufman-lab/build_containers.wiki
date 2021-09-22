@@ -81,7 +81,7 @@ All the following was tested on this image: https://github.com/kaufman-lab/build
 - R-dev shows success with `-lmkl_intel_lp64` rather than `-lmkl_intel_ilp64`
 compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_lp64%22&rlz=1C1RXQR_enUS947US947&ei=A3VKYbeWE7qg0PEP4fO00AQ&oq=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_lp64%22&gs_lcp=Cgdnd3Mtd2l6EANKBAhBGAFQyRRYyRRg8hZoAXAAeACAATGIATGSAQExmAEAoAEBwAEB&sclient=gws-wiz&ved=0ahUKEwj3o-f_pZHzAhU6EDQIHeE5DUoQ4dUDCA4&uact=5) vs with [lmkl_intel_ilp64](https://www.google.com/search?q=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_ilp64%22&rlz=1C1RXQR_enUS947US947&ei=BnVKYdqRLPi_0PEPk7OFkAs&oq=site%3Ahttps%3A%2F%2Fstat.ethz.ch%2Fpipermail%2Fr-devel+%22lmkl_intel_ilp64%22&gs_lcp=Cgdnd3Mtd2l6EANKBAhBGAFQ-4MDWPuDA2C9hQNoAXAAeACAATWIATWSAQExmAEAoAEBwAEB&sclient=gws-wiz&ved=0ahUKEwjarLeBppHzAhX4HzQIHZNZAbIQ4dUDCA4&uact=5)
 
-- switching out ilp64 for lp64 causes MKL to get compile successfully, but there doesn't seem to be any performance advantage, and doesn't scale with MKL_NUM_THREADs:
+- switching out ilp64 for lp64 causes MKL to get compile successfully, but and it's as fast as reference BLAS (and faster than a poorly optimized MKL installation on bare hardware on the same machine), but it doesn't scale with MKL_NUM_THREADs:
 
 	```
 	rm -rf ~/Rinst
@@ -125,6 +125,47 @@ compare discussions with [lmkl_intel_lp64](https://www.google.com/search?q=site%
 	which can be solved by running `source /opt/intel/oneapi/setvars.sh` first.
         Here's the result from sessionInfo(): `BLAS/LAPACK: /opt/intel/oneapi/mkl/2021.3.0/lib/intel64/libmkl_intel_lp64.so.1
 `
+Weirdly, performance seems to dependent on whether the singularty image has been restarted (or setvars.sh has been sourced again).
+Immediately after building, this is the performance (bad, worse than reference blas)
+
+	```
+	system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+	   user  system elapsed
+	 31.384   5.480  36.895
+	> Sys.setenv(OMP_NUM_THREADS=16)
+	>
+	> system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+	   user  system elapsed
+	 31.672   5.336  37.023
+	>
+	>  Sys.setenv(MKL_THREADING_LAYER="GNU")
+	> system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+	   user  system elapsed
+	 30.848   5.520  36.383
+	> quit()
+	```
+
+Then after starting a new image and sourcing setvars.sh, this is the performance (comparable to reference blas):
+   ```
+	> system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+	   user  system elapsed
+	 97.228   5.740  15.149
+	> Sys.setenv(OMP_NUM_THREADS=16)
+	>
+	> system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+
+	 Sys.setenv(MKL_THREADING_LAYER="GNU")
+	system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+	   user  system elapsed
+	 89.304   5.600  13.906
+	>
+	>  Sys.setenv(MKL_THREADING_LAYER="GNU")
+	> system.time(crossprod(matrix(1:1e9, ncol=1000))[1])
+	   user  system elapsed
+	 77.676   5.620  13.345
+	>
+   ```
+
 
 
 - This doesn't compile, (based on this: https://stat.ethz.ch/pipermail/r-devel/2015-September/071717.html)
