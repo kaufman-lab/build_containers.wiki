@@ -511,7 +511,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 
 - [Docs](https://software.intel.com/content/www/us/en/develop/documentation/cpp-compiler-developer-guide-and-reference/top/compiler-reference/compiler-options/compiler-option-details/linking-or-linker-options/static-intel.html) suggest I can link omp statically with `-qopenmp-link=static`. I probably need to use `-static-intel` as well (perhaps this is why attempt #6 didn't work).
 
-- Some code I just found on building R with MKL linked statically.
+- Some code I just found on building R with MKL linked statically. (https://martynplummer.files.wordpress.com/2014/10/r-intel-fedora.pdf)
 	```
 	MKL_LIB_PATH=${MKLROOT}/lib/intel64
 	MKL="-Wl,--start-group ${MKL_LIB_PATH}/libmkl_gf_lp64.a \
