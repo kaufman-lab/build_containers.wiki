@@ -528,3 +528,36 @@ Immediately after building, this is the performance (bad, worse than reference b
 	LDFLAGS="-liomp5 -lpthread -static-intel -no-intel-extensions" \
 	../R/configure --with-blas="$MKL" --enable-BLAS-shlib
 	```
+
+
+13. using static-intel and -qopenm-link=static didn't work...still getting lipiom5.so error
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export CXXFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export LDFLAGS="-liomp5 -lpthread -qopenmp-link=static -static-intel -no-intel-extensions" 
+
+	MKL="-lmkl_rt -lpthread -liomp5 -qopenmp-link=static"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --disable-BLAS-shlib --with-x=no --disable-java
+	make -j20
+	make install
+
+	```
