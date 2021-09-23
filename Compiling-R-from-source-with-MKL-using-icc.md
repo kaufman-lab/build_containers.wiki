@@ -800,3 +800,41 @@ two issues: first, this library is missing
 	make -j20
 	make install
 	```
+
+20. specify openmp flags. also turn off recommmended packages to speed up testing time
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	  tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	  mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc -std=c99"
+	export CXX="icpc"
+	export OBJC="icc -std=c99"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export CXXFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export OBJCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export LDFLAGS="-lpthread -qopenmp-link=static -static-intel -no-intel-extensions" 
+	export R_OPENMP_CFLAGS="-qopenmp-link=static"
+	export SHLIB_OPENMP_CFLAGS="-qopenmp-link=static"
+	export SHLIB_OPENMP_CXXFLAGS="-qopenmp-link=static"
+	export SHLIB_OPENMP_FFLAGS="-qopenmp-link=static"
+
+
+	MKL=" -Wl,--start-group ${MKLROOT}/lib/intel64/libmkl_intel_lp64.a ${MKLROOT}/lib/intel64/libmkl_intel_thread.a ${MKLROOT}/lib/intel64/libmkl_core.a /opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin/libiomp5.a -Wl,--end-group -lpthread -lm -ldl -qopenmp-link=static"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --enable-BLAS-shlib --with-x=no --disable-java --without-recommended-packages 
+	make -j20
+	make install
+	```
