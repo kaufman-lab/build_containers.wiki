@@ -597,10 +597,11 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make install
 
 	```
-15. Drop `lmkl_rt`.  Progress. Different error message
+15. Drop `lmkl_rt`.  Different error message. 
 	```
 	/home/staff/myoung3/Rinst/lib64/R/bin/exec/R: error while loading shared libraries: libifport.so.5: cannot open shared object file: No such file or directory
 	```
+   Unfortunately after running setvars.sh the BLAS library is reference not MKL.
 
 	```
 	rm -rf ~/Rinst
