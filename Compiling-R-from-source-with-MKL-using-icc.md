@@ -598,11 +598,12 @@ Immediately after building, this is the performance (bad, worse than reference b
 
 	```
 15. Drop `lmkl_rt`.  Different error message. 
+Try to specify libraries without using mkl_rt, which doesn't seem like it can be linked statically
+two issues: first, this library is missing
 	```
 	/home/staff/myoung3/Rinst/lib64/R/bin/exec/R: error while loading shared libraries: libifport.so.5: cannot open shared object file: No such file or directory
 	```
-   Unfortunately after running setvars.sh the BLAS library is reference not MKL.
-
+ secondly and more problematic, after running `source /opt/intel/oneapi/setvars.sh`, sessionInfo() shows reference BLAS.
 	```
 	rm -rf ~/Rinst
 	rm -rf R-3.6.2/
@@ -626,7 +627,7 @@ Immediately after building, this is the performance (bad, worse than reference b
 	export FCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
 	export LDFLAGS="-lpthread -qopenmp-link=static -static-intel -no-intel-extensions" 
 
-	MKL="-Wl,--start-group ${MKL_LIB_PATH}/libmkl_intel_lp64.a ${MKL_LIB_PATH}/libmkl_intel_thread.a ${MKL_LIB_PATH}/libmkl_core.a -Wl,--end-group -lpthread -qopenmp-link=static"
+	MKL=" -Wl,--start-group ${MKLROOT}/lib/intel64/libmkl_intel_lp64.a ${MKLROOT}/lib/intel64/libmkl_intel_thread.a ${MKLROOT}/lib/intel64/libmkl_core.a -Wl,--end-group -lpthread -lm -ldl -qopenmp-link=static"
 
 	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --disable-BLAS-shlib --with-x=no --disable-java
 	make -j20
