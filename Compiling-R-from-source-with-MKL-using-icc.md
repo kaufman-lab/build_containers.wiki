@@ -597,3 +597,38 @@ Immediately after building, this is the performance (bad, worse than reference b
 	make install
 
 	```
+15. Drop `lmkl_rt`.  Progress. Different error message
+	```
+	/home/staff/myoung3/Rinst/lib64/R/bin/exec/R: error while loading shared libraries: libifport.so.5: cannot open shared object file: No such file or directory
+	```
+
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export CXXFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export LDFLAGS="-lpthread -qopenmp-link=static -static-intel -no-intel-extensions" 
+
+	MKL="-Wl,--start-group ${MKL_LIB_PATH}/libmkl_intel_lp64.a ${MKL_LIB_PATH}/libmkl_intel_thread.a ${MKL_LIB_PATH}/libmkl_core.a -Wl,--end-group -lpthread -qopenmp-link=static"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --disable-BLAS-shlib --with-x=no --disable-java
+	make -j20
+	make install
+
+	```
