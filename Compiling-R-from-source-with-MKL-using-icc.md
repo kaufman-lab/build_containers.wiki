@@ -701,6 +701,7 @@ two issues: first, this library is missing
     > Statically linking to MKL and using the option --enable-BLAS-shlib pulls the MKL BLAS
     > functions into a dynamic library libRblas.so which is available to all R packages, including
 > future packages installed by the user.
+
    This suggests I probably shouldn't be specifying `disable-BLAS-shlib`
 
 17. still getting reference blas when specifying enable-BLAS-shlib
