@@ -603,7 +603,7 @@ two issues: first, this library is missing
 	```
 	/home/staff/myoung3/Rinst/lib64/R/bin/exec/R: error while loading shared libraries: libifport.so.5: cannot open shared object file: No such file or directory
 	```
- secondly and more problematic, after running `source /opt/intel/oneapi/setvars.sh`, sessionInfo() shows reference BLAS.
+    secondly and more problematic, after running `source /opt/intel/oneapi/setvars.sh`, sessionInfo() shows reference BLAS.
 	```
 	rm -rf ~/Rinst
 	rm -rf R-3.6.2/
