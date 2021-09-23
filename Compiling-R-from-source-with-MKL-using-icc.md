@@ -696,3 +696,9 @@ two issues: first, this library is missing
 	make -j20
 	make install
 	```
+
+- [note](https://martynplummer.files.wordpress.com/2014/10/r-intel-fedora.pdf): 
+    > Statically linking to MKL and using the option --enable-BLAS-shlib pulls the MKL BLAS
+    > functions into a dynamic library libRblas.so which is available to all R packages, including
+> future packages installed by the user.
+   This suggests I probably shouldn't be specifying `disable-BLAS-shlib`
