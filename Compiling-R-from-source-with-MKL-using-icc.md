@@ -634,3 +634,34 @@ two issues: first, this library is missing
 	make install
 
 	```
+16. This didn't work either. compiled correctly but no MKL
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc"
+	export CXX="icpc"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export CXXFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export LDFLAGS="-lpthread -qopenmp-link=static -static-intel -no-intel-extensions" 
+
+	MKL="-L${MKLROOT}/lib/intel64 -lmkl_intel_lp64 -lmkl_intel_thread -lmkl_core -qopenmp-link=static -lpthread -lm -ldl"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --disable-BLAS-shlib --with-x=no --disable-java
+	make -j20
+	make install
+
+	```
