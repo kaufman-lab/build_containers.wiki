@@ -838,3 +838,5 @@ two issues: first, this library is missing
 	make -j20
 	make install
 	```
+
+Still can't figure out static linking, so we'll need to go with dynamic.
