@@ -736,7 +736,7 @@ two issues: first, this library is missing
 	```
 
 
-18. Based on some vague error messages in the log, try linking libiomp5.a explicitly (even though -`qopenmp.link=static` should be doing this).
+18. Based on some vague error messages in the log, try linking libiomp5.a explicitly (even though -`qopenmp.link=static` should be doing this). This seemed to clean up some error messages but didn't fix the problem--still reference blas in sessionInfo()
 	```
 	rm -rf ~/Rinst
 	rm -rf R-3.6.2/
@@ -756,6 +756,39 @@ two issues: first, this library is missing
 
 	export CFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
 	export CXXFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export FCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export LDFLAGS="-lpthread -qopenmp-link=static -static-intel -no-intel-extensions" 
+
+
+	MKL=" -Wl,--start-group ${MKLROOT}/lib/intel64/libmkl_intel_lp64.a ${MKLROOT}/lib/intel64/libmkl_intel_thread.a ${MKLROOT}/lib/intel64/libmkl_core.a /opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin/libiomp5.a -Wl,--end-group -lpthread -lm -ldl -qopenmp-link=static"
+
+	./configure --prefix=/home/staff/myoung3/Rinst --enable-R-shlib --with-blas="$MKL" --with-lapack --enable-BLAS-shlib --with-x=no --disable-java
+	make -j20
+	make install
+	```
+19. based on some errors in the log, specify icc for OBJC 
+	```
+	rm -rf ~/Rinst
+	rm -rf R-3.6.2/
+	  tar zxf R-3.6.2.tar.gz
+	cd R-3.6.2/
+	  mkdir ~/Rinst
+
+
+	source /opt/intel/oneapi/setvars.sh
+
+	export CC="icc -std=c99"
+	export CXX="icpc"
+	export OBJC="icc -std=c99"
+	export F77="ifort"
+	export FC="ifort"
+	export AR="xiar"
+	export LD="xild"
+
+	export CFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export CXXFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
+	export OBJCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
 	export FFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
 	export FCFLAGS="-fPIC -qopenmp-link=static -O3 -ipo -xHost -multiple-processes=20"
 	export LDFLAGS="-lpthread -qopenmp-link=static -static-intel -no-intel-extensions" 
